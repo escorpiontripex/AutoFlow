@@ -1,0 +1,27 @@
+variable "pve_endpoint" {
+  description = "URL de la API de Proxmox"
+  type        = string
+}
+
+variable "pve_api_token" {
+  description = "Token de API en formato usuario@realm!tokenid=secreto"
+  type        = string
+  sensitive   = true
+}
+
+variable "pve_node" {
+  description = "Nombre del nodo de Proxmox"
+  type        = string
+  default     = "pve"
+}
+
+variable "ct_password" {
+  description = "Contraseña de root de los contenedores creados"
+  type        = string
+  sensitive   = true
+}
+
+variable "ssh_public_key" {
+  description = "Clave pública SSH que se instala en los contenedores"
+  type        = string
+}
