@@ -1,8 +1,10 @@
 locals {
-  servidores = {
+  todos = {
     web01 = { vmid = 110, ip = "10.10.10.10", memoria = 1024, disco = 8 }
     db01  = { vmid = 120, ip = "10.10.10.20", memoria = 1024, disco = 8 }
   }
+
+  servidores = var.plan == "basico" ? { web01 = local.todos.web01 } : local.todos
 }
 
 resource "proxmox_virtual_environment_container" "servidor" {

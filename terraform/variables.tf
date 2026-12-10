@@ -25,3 +25,14 @@ variable "ssh_public_key" {
   description = "Clave pública SSH que se instala en los contenedores"
   type        = string
 }
+
+variable "plan" {
+  description = "Plan de despliegue: basico (solo web01) o completo (web01 y db01)"
+  type        = string
+  default     = "completo"
+
+  validation {
+    condition     = contains(["basico", "completo"], var.plan)
+    error_message = "El plan debe ser 'basico' o 'completo'."
+  }
+}
