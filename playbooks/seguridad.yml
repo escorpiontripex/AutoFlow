@@ -1,0 +1,6 @@
+---
+- name: Configuracion de seguridad de los servidores
+  hosts: servidores
+  become: false
+  roles:
+    - seguridad

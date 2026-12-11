@@ -1,2 +1,54 @@
 ---
-# Tareas del rol seguridad (pendiente de desarrollar)
+- name: Actualizar la cache de paquetes
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Actualizar todos los paquetes del sistema
+  ansible.builtin.apt:
+    upgrade: safe
+
+- name: Instalar paquetes base
+  ansible.builtin.apt:
+    name:
+      - nftables
+      - sudo
+      - curl
+      - ca-certificates
+    state: present
+
+- name: Establecer la zona horaria
+  community.general.timezone:
+    name: Europe/Madrid
+
+- name: Permitir root por SSH solo con clave, nunca con contrasena
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?PermitRootLogin'
+    line: 'PermitRootLogin prohibit-password'
+    validate: 'sshd -t -f %s'
+  notify: Reiniciar SSH
+
+- name: Desactivar la autenticacion por contrasena
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?PasswordAuthentication'
+    line: 'PasswordAuthentication no'
+    validate: 'sshd -t -f %s'
+  notify: Reiniciar SSH
+
+- name: Desplegar las reglas del cortafuegos
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    owner: root
+    group: root
+    mode: '0750'
+    validate: 'nft -c -f %s'
+  notify: Recargar nftables
+
+- name: Activar el servicio nftables
+  ansible.builtin.service:
+    name: nftables
+    enabled: true
+    state: started
