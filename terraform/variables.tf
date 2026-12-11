@@ -21,9 +21,9 @@ variable "ct_password" {
   sensitive   = true
 }
 
-variable "ssh_public_key" {
-  description = "Clave pública SSH que se instala en los contenedores"
-  type        = string
+variable "ssh_public_keys" {
+  description = "Claves públicas SSH que se instalan en los contenedores"
+  type        = list(string)
 }
 
 variable "plan" {

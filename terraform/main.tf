@@ -30,7 +30,7 @@ resource "proxmox_virtual_environment_container" "servidor" {
 
     user_account {
       password = var.ct_password
-      keys     = [var.ssh_public_key]
+      keys     = var.ssh_public_keys
     }
   }
 
