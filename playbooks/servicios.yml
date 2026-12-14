@@ -1,0 +1,12 @@
+---
+- name: Servicios web
+  hosts: web
+  roles:
+    - web
+
+- name: Servicio de base de datos
+  hosts: bd
+  vars_files:
+    - ../secretos.yml
+  roles:
+    - bd

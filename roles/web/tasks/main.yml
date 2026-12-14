@@ -1,0 +1,84 @@
+---
+- name: Instalar Apache y el cliente de PostgreSQL
+  ansible.builtin.apt:
+    name:
+      - apache2
+      - postgresql-client
+    state: present
+
+- name: Configurar el puerto de escucha de Apache
+  ansible.builtin.template:
+    src: apache-ports.conf.j2
+    dest: /etc/apache2/ports.conf
+    mode: '0644'
+  notify: Reiniciar Apache
+
+- name: Configurar el sitio de Apache
+  ansible.builtin.template:
+    src: apache-site.conf.j2
+    dest: /etc/apache2/sites-available/000-default.conf
+    mode: '0644'
+  notify: Reiniciar Apache
+
+- name: Desplegar la pagina
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: /var/www/html/index.html
+    mode: '0644'
+
+- name: Activar Apache
+  ansible.builtin.service:
+    name: apache2
+    enabled: true
+    state: started
+
+- name: Instalar Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+
+- name: Generar el certificado autofirmado
+  ansible.builtin.command:
+    cmd: >
+      openssl req -x509 -nodes -newkey rsa:2048 -days 825
+      -subj "/C=ES/O=AutoFlow/CN={{ inventory_hostname }}.autoflow.local"
+      -keyout /etc/ssl/private/autoflow.key
+      -out /etc/ssl/certs/autoflow.crt
+    creates: /etc/ssl/certs/autoflow.crt
+
+- name: Proteger la clave privada
+  ansible.builtin.file:
+    path: /etc/ssl/private/autoflow.key
+    owner: root
+    group: root
+    mode: '0640'
+
+- name: Configurar el sitio de Nginx
+  ansible.builtin.template:
+    src: nginx-autoflow.j2
+    dest: /etc/nginx/sites-available/autoflow
+    mode: '0644'
+  notify: Recargar Nginx
+
+- name: Activar el sitio
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/autoflow
+    dest: /etc/nginx/sites-enabled/autoflow
+    state: link
+  notify: Recargar Nginx
+
+- name: Retirar el sitio por defecto
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Recargar Nginx
+
+- name: Comprobar la configuracion de Nginx
+  ansible.builtin.command: nginx -t
+  changed_when: false
+
+- name: Activar Nginx
+  ansible.builtin.service:
+    name: nginx
+    enabled: true
+    state: started

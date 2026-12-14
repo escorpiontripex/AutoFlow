@@ -1,0 +1,46 @@
+---
+- name: Instalar PostgreSQL
+  ansible.builtin.apt:
+    name:
+      - postgresql
+      - python3-psycopg2
+    state: present
+
+- name: Configurar la direccion de escucha
+  ansible.builtin.lineinfile:
+    path: /etc/postgresql/{{ bd_version }}/main/postgresql.conf
+    regexp: '^#?listen_addresses'
+    line: "listen_addresses = 'localhost,{{ ansible_host }}'"
+  notify: Reiniciar PostgreSQL
+
+- name: Permitir el acceso solo desde el servidor web
+  community.postgresql.postgresql_pg_hba:
+    dest: /etc/postgresql/{{ bd_version }}/main/pg_hba.conf
+    contype: host
+    databases: "{{ bd_nombre }}"
+    users: "{{ bd_usuario }}"
+    source: 10.10.10.10/32
+    method: scram-sha-256
+  notify: Reiniciar PostgreSQL
+
+- name: Activar PostgreSQL
+  ansible.builtin.service:
+    name: postgresql
+    enabled: true
+    state: started
+
+- name: Crear el usuario de la aplicacion
+  become: true
+  become_user: postgres
+  community.postgresql.postgresql_user:
+    name: "{{ bd_usuario }}"
+    password: "{{ bd_password }}"
+    state: present
+
+- name: Crear la base de datos
+  become: true
+  become_user: postgres
+  community.postgresql.postgresql_db:
+    name: "{{ bd_nombre }}"
+    owner: "{{ bd_usuario }}"
+    state: present

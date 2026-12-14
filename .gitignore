@@ -7,3 +7,4 @@
 *.pem
 id_*
 !id_*.pub
+secretos.yml

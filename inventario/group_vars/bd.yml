@@ -1,2 +1,5 @@
 ---
 puertos_tcp: [5432]
+bd_version: 15
+bd_nombre: autoflow
+bd_usuario: autoflow_app

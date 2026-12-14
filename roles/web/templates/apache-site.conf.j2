@@ -1,0 +1,7 @@
+# Gestionado por Ansible
+<VirtualHost 127.0.0.1:{{ apache_puerto }}>
+    ServerName {{ inventory_hostname }}
+    DocumentRoot /var/www/html
+    ErrorLog ${APACHE_LOG_DIR}/error.log
+    CustomLog ${APACHE_LOG_DIR}/access.log combined
+</VirtualHost>
