@@ -1,0 +1,34 @@
+---
+- name: Crear el directorio de copias
+  ansible.builtin.file:
+    path: "{{ copias_dir }}"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: '0700'
+
+- name: Desplegar el script de copia
+  ansible.builtin.template:
+    src: copia-bd.sh.j2
+    dest: /usr/local/bin/copia-bd.sh
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Programar la copia diaria
+  ansible.builtin.template:
+    src: cron-copia-bd.j2
+    dest: /etc/cron.d/autoflow-copia-bd
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Crear el registro de copias
+  ansible.builtin.file:
+    path: /var/log/copia-bd.log
+    state: touch
+    owner: postgres
+    group: postgres
+    mode: '0640'
+    modification_time: preserve
+    access_time: preserve

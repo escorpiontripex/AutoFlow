@@ -1,0 +1,15 @@
+#!/bin/bash
+# Script generado por Ansible. No editar a mano.
+set -euo pipefail
+cd /
+
+DESTINO="{{ copias_dir }}"
+FECHA=$(date +%F_%H%M)
+ARCHIVO="$DESTINO/{{ bd_nombre }}_$FECHA.sql.gz"
+
+/usr/bin/pg_dump "{{ bd_nombre }}" | gzip > "$ARCHIVO"
+chmod 600 "$ARCHIVO"
+
+find "$DESTINO" -name '*.sql.gz' -mtime +{{ copias_retencion }} -delete
+
+echo "$(date +%F' '%T) copia correcta: $ARCHIVO"

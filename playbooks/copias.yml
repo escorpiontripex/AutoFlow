@@ -1,0 +1,5 @@
+---
+- name: Copias de seguridad de la base de datos
+  hosts: bd
+  roles:
+    - copias_bd
