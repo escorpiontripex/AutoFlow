@@ -1,2 +1,99 @@
 ---
-# Tareas del rol monitorizacion (pendiente de desarrollar)
+- name: Instalar requisitos
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - gnupg
+    state: present
+
+- name: Crear el directorio de claves de APT
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: '0755'
+
+- name: Descargar la clave del repositorio de Docker
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/debian/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    mode: '0644'
+
+- name: Anadir el repositorio de Docker
+  ansible.builtin.apt_repository:
+    repo: "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian bookworm stable"
+    filename: docker
+    state: present
+
+- name: Instalar Docker
+  ansible.builtin.apt:
+    name:
+      - docker-ce
+      - docker-ce-cli
+      - containerd.io
+      - docker-compose-plugin
+    state: present
+    update_cache: true
+
+- name: Activar Docker
+  ansible.builtin.service:
+    name: docker
+    enabled: true
+    state: started
+
+- name: Crear los directorios de la monitorizacion
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - /opt/monitorizacion
+    - /opt/monitorizacion/grafana/datasources
+
+- name: Desplegar la configuracion de Prometheus
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: /opt/monitorizacion/prometheus.yml
+    mode: '0644'
+
+- name: Desplegar la fuente de datos de Grafana
+  ansible.builtin.template:
+    src: datasource.yml.j2
+    dest: /opt/monitorizacion/grafana/datasources/prometheus.yml
+    mode: '0644'
+
+- name: Desplegar el fichero de composicion
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /opt/monitorizacion/docker-compose.yml
+    mode: '0640'
+
+- name: Levantar Prometheus y Grafana
+  ansible.builtin.command:
+    cmd: docker compose up -d
+    chdir: /opt/monitorizacion
+  register: compose_salida
+  changed_when: >
+    'Started' in compose_salida.stderr or
+    'Created' in compose_salida.stderr or
+    'Recreated' in compose_salida.stderr
+
+- name: Crear el directorio de paneles
+  ansible.builtin.file:
+    path: /opt/monitorizacion/grafana/dashboards
+    state: directory
+    mode: '0755'
+
+- name: Desplegar el proveedor de paneles
+  ansible.builtin.copy:
+    src: dashboards.yml
+    dest: /opt/monitorizacion/grafana/dashboards/dashboards.yml
+    mode: '0644'
+  notify: Reiniciar Grafana
+
+- name: Desplegar el panel de AutoFlow
+  ansible.builtin.copy:
+    src: autoflow.json
+    dest: /opt/monitorizacion/grafana/dashboards/autoflow.json
+    mode: '0644'
+  notify: Reiniciar Grafana

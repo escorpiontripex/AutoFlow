@@ -1,3 +1,5 @@
 ---
 red_interna: 10.10.10.0/24
 puertos_tcp: []
+ip_nodo: 10.10.10.5
+puertos_monitor: [9100]

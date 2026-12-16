@@ -1,0 +1,12 @@
+---
+- name: Exportadores de metricas en los servidores
+  hosts: servidores
+  roles:
+    - exporter
+
+- name: Pila de monitorizacion en el nodo
+  hosts: control
+  vars_files:
+    - ../secretos.yml
+  roles:
+    - monitorizacion

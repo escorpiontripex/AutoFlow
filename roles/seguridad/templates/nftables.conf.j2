@@ -16,6 +16,9 @@ table inet filter {
 {% for p in puertos_tcp %}
     tcp dport {{ p }} accept
 {% endfor %}
+{% for p in puertos_monitor | default([]) %}
+    ip saddr {{ ip_nodo }} tcp dport {{ p }} accept
+{% endfor %}
   }
 
   chain forward {

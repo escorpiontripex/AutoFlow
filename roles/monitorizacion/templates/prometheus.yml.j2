@@ -1,0 +1,16 @@
+# Fichero generado por Ansible
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'servidores'
+    static_configs:
+{% for h in groups['servidores'] %}
+      - targets: ['{{ hostvars[h].ansible_host }}:9100']
+        labels:
+          equipo: '{{ h }}'
+{% endfor %}
