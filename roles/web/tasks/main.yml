@@ -32,6 +32,9 @@
     enabled: true
     state: started
 
+- name: Aplicar la configuracion de Apache antes de instalar Nginx
+  ansible.builtin.meta: flush_handlers
+
 - name: Instalar Nginx
   ansible.builtin.apt:
     name: nginx
